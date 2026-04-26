@@ -72,6 +72,7 @@ pub struct PackageCompiler<'a, IO> {
     pub target_support: TargetSupport,
     pub cached_warnings: CachedWarnings,
     pub check_module_conflicts: CheckModuleConflicts,
+    pub transitive_dep_warnings: TransitiveDependencyWarnings,
 }
 
 impl<'a, IO> PackageCompiler<'a, IO>
@@ -107,6 +108,7 @@ where
             target_support: TargetSupport::NotEnforced,
             cached_warnings: CachedWarnings::Ignore,
             check_module_conflicts: CheckModuleConflicts::DoNotCheck,
+            transitive_dep_warnings: TransitiveDependencyWarnings::Emit,
         }
     }
 
@@ -202,6 +204,7 @@ where
             warnings,
             self.target_support,
             incomplete_modules,
+            self.transitive_dep_warnings,
         );
 
         let mut modules = match outcome {
@@ -558,6 +561,7 @@ fn analyse(
     warnings: &WarningEmitter,
     target_support: TargetSupport,
     incomplete_modules: &mut HashSet<EcoString>,
+    transitive_dep_warnings: TransitiveDependencyWarnings,
 ) -> Outcome<Vec<Module>, Error> {
     let mut modules = Vec::with_capacity(parsed_modules.len() + 1);
     let direct_dependencies = package_config.dependencies_for(mode).expect("Package deps");
@@ -637,6 +641,7 @@ fn analyse(
             dev_dependencies: &dev_dependencies,
             target_support,
             package_config,
+            emit_transitive_dep_warnings: transitive_dep_warnings.should_emit(),
         }
         .infer_module(ast, line_numbers, path.clone());
 
@@ -883,6 +888,20 @@ impl CheckModuleConflicts {
         match self {
             CheckModuleConflicts::Check => true,
             CheckModuleConflicts::DoNotCheck => false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum TransitiveDependencyWarnings {
+    Emit,
+    Suppress,
+}
+impl TransitiveDependencyWarnings {
+    pub(crate) fn should_emit(&self) -> bool {
+        match self {
+            TransitiveDependencyWarnings::Emit => true,
+            TransitiveDependencyWarnings::Suppress => false,
         }
     }
 }

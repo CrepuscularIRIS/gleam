@@ -8,6 +8,7 @@ use gleam_core::{
     Error, Result,
     build::{
         Mode, NullTelemetry, PackageCompiler, StaleTracker, Target, TargetCodegenConfiguration,
+        TransitiveDependencyWarnings,
     },
     error::{FileIoAction, FileKind},
     metadata,
@@ -52,6 +53,7 @@ pub fn command(options: CompilePackage) -> Result<()> {
     compiler.write_entrypoint = false;
     compiler.write_metadata = true;
     compiler.compile_beam_bytecode = !options.skip_beam_compilation;
+    compiler.transitive_dep_warnings = TransitiveDependencyWarnings::Suppress;
     compiler
         .compile(
             &warnings,

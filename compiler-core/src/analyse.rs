@@ -151,6 +151,7 @@ pub struct ModuleAnalyzerConstructor<'a, A> {
     pub dev_dependencies: &'a HashSet<EcoString>,
     pub target_support: TargetSupport,
     pub package_config: &'a PackageConfig,
+    pub emit_transitive_dep_warnings: bool,
 }
 
 impl<A> ModuleAnalyzerConstructor<'_, A> {
@@ -173,6 +174,7 @@ impl<A> ModuleAnalyzerConstructor<'_, A> {
             dev_dependencies: self.dev_dependencies,
             target_support: self.target_support,
             package_config: self.package_config,
+            emit_transitive_dep_warnings: self.emit_transitive_dep_warnings,
             line_numbers,
             src_path,
             problems: Problems::new(),
@@ -196,6 +198,7 @@ struct ModuleAnalyzer<'a, A> {
     dev_dependencies: &'a HashSet<EcoString>,
     target_support: TargetSupport,
     package_config: &'a PackageConfig,
+    emit_transitive_dep_warnings: bool,
     line_numbers: LineNumbers,
     src_path: Utf8PathBuf,
     problems: Problems,
@@ -941,6 +944,7 @@ impl<'a, A> ModuleAnalyzer<'a, A> {
         if module_info.package != GLEAM_CORE_PACKAGE_NAME
             && module_info.package != self.package_config.name
             && !self.direct_dependencies.contains_key(&module_info.package)
+            && self.emit_transitive_dep_warnings
         {
             self.warnings.emit(Warning::TransitiveDependencyImported {
                 location,

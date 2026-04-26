@@ -513,6 +513,7 @@ pub fn compile_module_with_opts(
             dev_dependencies: &HashSet::new(),
             target_support,
             package_config: &config,
+            emit_transitive_dep_warnings: true,
         }
         .infer_module(ast, line_numbers, "".into())
         .expect("should successfully infer");
@@ -542,6 +543,7 @@ pub fn compile_module_with_opts(
         dev_dependencies: &HashSet::from_iter(["dev_dependency".into()]),
         target_support: TargetSupport::Enforced,
         package_config: &config,
+        emit_transitive_dep_warnings: true,
     }
     .infer_module(ast, LineNumbers::new(src), "".into())
 }
@@ -805,6 +807,7 @@ fn infer_module_type_retention_test() {
         dev_dependencies: &HashSet::new(),
         target_support: TargetSupport::Enforced,
         package_config: &config,
+        emit_transitive_dep_warnings: true,
     }
     .infer_module(module, LineNumbers::new(""), "".into())
     .expect("Should infer OK");

@@ -119,6 +119,7 @@ pub fn compile_package(
         dev_dependencies: &std::collections::HashSet::new(),
         target_support: TargetSupport::Enforced,
         package_config: &config,
+        emit_transitive_dep_warnings: true,
     }
     .infer_module(ast, LineNumbers::new(src), "".into())
     .expect("should successfully infer");
